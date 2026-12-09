@@ -1,0 +1,51 @@
+[project]
+# The import root is `orchelio_daemon`.
+name = "orchelio-daemon"
+version = "1.0.0"
+description = "Orchelio Daemon: OpenAI-compatible local server, executor, rules, calibration and records."
+readme = "README.md"
+requires-python = ">=3.10"   # supported: 3.11–3.13 (README); the code keeps to syntax that 3.10 can import
+license = "Apache-2.0"
+authors = [{ name = "MindTech LLC" }]
+dependencies = [
+    "orchelio-core",
+    "orchelio",
+    "httpx>=0.27,<1",
+    "pydantic>=2.7,<3",
+    "pyyaml>=6.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.urls]
+Homepage = "https://orchelio.com"
+Documentation = "https://orchelio.com/dev"
+Source = "https://github.com/orchelio/orchelio"
+"Orchelio App" = "https://orchelio.com/app"
+
+[project.optional-dependencies]
+# the LASER embedding for the classifier (see orchelio-core). Not used by default.
+laser = ["orchelio-core[laser]"]
+
+[project.scripts]
+# the CLI command
+orchelio = "orchelio_daemon.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6", "pyright>=1.1"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orchelio_daemon"]
+# ship the brain: models.json, the JSON dispatcher, the speed CSVs. Never a pickle (one may be lying in
+# data/ on a developer machine for comparisons).
+artifacts = ["src/orchelio_daemon/data/*.json", "src/orchelio_daemon/data/*.csv",
+             "src/orchelio_daemon/data/*.yaml"]
+exclude = ["src/orchelio_daemon/data/*.pkl", "src/orchelio_daemon/data/.gitignore"]
+
+[tool.uv.sources]
+orchelio-core = { workspace = true }
+orchelio = { workspace = true }

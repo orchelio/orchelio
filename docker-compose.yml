@@ -1,0 +1,40 @@
+# Two ways to run:
+#   default               the daemon only; uses the Ollama already running on your machine
+#   --profile with-ollama the daemon + an Ollama container (LLMs live in the `ollama` volume); point the
+#                         daemon at it with ORCHELIO_OLLAMA_URL
+#
+#   ORCHELIO_DAEMON_API_KEY=change-me ORCHELIO_CLOUD_API_KEY=ock_... docker compose up
+#   ORCHELIO_DAEMON_API_KEY=change-me ORCHELIO_CLOUD_API_KEY=ock_... ORCHELIO_OLLAMA_URL=http://ollama:11434 \
+#       docker compose --profile with-ollama up
+#   docker compose --profile with-ollama exec ollama ollama pull qwen3:8b      # LLMs into the container
+#
+# Then: base_url http://127.0.0.1:8765/v1, api_key = the Daemon API Key. The Cloud API Key (orchelio.com) is what
+# the daemon uses to ask Orchelio Cloud for the plan; without it, rules and the cheapest available LLM.
+#
+# Containers are named orchelio-<service>-1: orchelio-daemon-1 and, with the profile, orchelio-ollama-1.
+name: orchelio
+services:
+  daemon:
+    build: .
+    image: orchelio
+    restart: unless-stopped          # survive a reboot; `docker compose down` still stops it
+    ports: ["8765:8765"]
+    environment:
+      ORCHELIO_DAEMON_API_KEY: ${ORCHELIO_DAEMON_API_KEY:?set ORCHELIO_DAEMON_API_KEY (the daemon is not on loopback inside the container)}
+      ORCHELIO_CLOUD_API_KEY: ${ORCHELIO_CLOUD_API_KEY:-}
+      ORCHELIO_OLLAMA_URL: ${ORCHELIO_OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux: reach the host's Ollama
+    volumes:
+      - orchelio-data:/data                    # rules, calibrated speed table, records
+
+  ollama:
+    profiles: ["with-ollama"]
+    image: ollama/ollama
+    ports: ["11434:11434"]
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  orchelio-data:
+  ollama:

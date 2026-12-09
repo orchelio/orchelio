@@ -1,0 +1,17 @@
+Orchelio
+Copyright 2026 MindTech LLC
+
+This product includes software developed by MindTech LLC (https://orchelio.com).
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+"Orchelio" and the Orchelio logo are trademarks of MindTech LLC; see TRADEMARKS.md.
+The Apache License does not grant permission to use them (License, section 6).
+
+The category classifier's embedding model, paraphrase-multilingual-MiniLM-L12-v2 by the
+sentence-transformers project (Reimers & Gurevych), is downloaded at first start from
+Hugging Face under its own Apache License 2.0; it is not part of this distribution.
+
+The measured routing tables and the Orchelio cloud service are not part of this distribution
+and are not licensed under the Apache License; they are provided under the Orchelio terms of
+service at https://orchelio.com.

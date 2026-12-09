@@ -1,0 +1,61 @@
+# CI: lint, branding guard, tests on two Python versions, wheel build, and an install of the built
+# wheels into a clean environment (what `pip install <name>` gives a user, no torch).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]   # the oldest supported version, and the one development uses
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Sync
+        run: uv sync --all-packages --python ${{ matrix.python }}
+      - name: Lint
+        run: uv run ruff check .
+      - name: Branding guard
+        run: bash scripts/check_branding.sh   # bash, not sh: ubuntu's sh is dash (no pipefail)
+      - name: Tests
+        run: uv run pytest -q
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Dependency vulnerability scan (pip-audit on the locked runtime deps)
+        run: bash scripts/audit.sh
+
+  wheels:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build
+        run: uv build --all-packages
+      - name: Wheel contents (no pkl)
+        run: |
+          unzip -l dist/orchelio_daemon-*.whl | grep 'data/'
+          if unzip -l dist/orchelio_daemon-*.whl | grep -q '\.pkl'; then echo "pkl in wheel"; exit 1; fi
+      - name: Clean install from wheels
+        run: |
+          uv venv /tmp/wheeltest --python 3.12
+          uv pip install --python /tmp/wheeltest/bin/python dist/*.whl
+          /tmp/wheeltest/bin/orchelio version
+          /tmp/wheeltest/bin/python -c "import orchelio_daemon.service, orchelio_core.route; print('import ok')"
+          /tmp/wheeltest/bin/python -c "import sys; assert 'torch' not in sys.modules; import importlib.util as u; assert u.find_spec('torch') is None, 'torch must not be in the base install'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels
+          path: dist/*.whl

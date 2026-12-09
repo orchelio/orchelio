@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+.env
+*.pkl
+uv.lock.bak
+tmp/
+# internal working notes and tool settings of the maintainers: not part of the public repository
+CLAUDE.md
+.claude/

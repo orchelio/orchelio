@@ -1,0 +1,19 @@
+# Continue (VS Code / JetBrains extension) — add these entries to ~/.continue/config.yaml.
+# Before: a `provider: ollama` entry with `model: qwen3:8b`. After: the router as an OpenAI provider.
+# Use Continue's Chat mode. Agent mode needs tool calling, which the router does not offer in v1.
+name: local router
+version: 0.0.1
+schema: v1
+models:
+  - name: Orchelio Balanced
+    provider: openai
+    model: orchelio:balanced
+    apiBase: http://127.0.0.1:8765/v1
+    apiKey: local
+    roles: [chat, edit]
+  - name: Orchelio Quality
+    provider: openai
+    model: orchelio:quality
+    apiBase: http://127.0.0.1:8765/v1
+    apiKey: local
+    roles: [chat, edit]

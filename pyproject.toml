@@ -1,0 +1,35 @@
+[project]
+name = "orchelio-workspace"
+version = "0.0.0"
+description = "Workspace root (not a distributable package). See packages/."
+requires-python = ">=3.10"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.format]
+# `uv run ruff format .` wraps code; long docstring / comment lines still need a manual break
+docstring-code-format = false
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+# the import roots are first-party
+known-first-party = ["orchelio", "orchelio_core", "orchelio_daemon"]
+
+[tool.ruff.lint.per-file-ignores]
+# a unittest-style file that pins the extraction rules; kept in its own style, not restyled
+"packages/orchelio-daemon/tests/test_answer_extraction_ported.py" = ["E402", "E501", "F401", "F841", "I001"]
+# one-off integration script (long literal prompts / request bodies)
+"scripts/smoke_ollama.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]

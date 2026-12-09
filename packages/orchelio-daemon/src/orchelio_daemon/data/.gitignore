@@ -1,0 +1,10 @@
+# What ships in the daemon is committed here —
+#   models.json                 bootstrap model list (the cloud's list replaces it, cached in the config dir)
+#   dispatcher_onnx_ml12_fmt.json   the category classifier (head coefficients; the embedding model is fetched)
+#   speed_latest.csv, speed_by_task_latest.csv   default speed tables (calibrate overrides the first)
+# The measured tables are not part of this repository. Local copies for comparisons may be dropped in but
+# never enter the repository:
+*.pkl
+category_best_lookup.json
+conf_gate_*.json
+dispatcher_laser_fmt.json

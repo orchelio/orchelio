@@ -1,0 +1,43 @@
+[project]
+# The product name lives in this `name`, the src/orchelio/ directory and src/orchelio/branding.py only.
+# Nothing else should carry the name (scripts/check_branding.sh).
+name = "orchelio"
+version = "1.0.0"
+description = "LLM router for Ollama and commercial LLMs: an OpenAI-compatible local daemon that sends each request to the LLM that fits it."
+readme = "README.md"
+requires-python = ">=3.10"   # supported: 3.11–3.13 (README); the code keeps to syntax that 3.10 can import
+license = "Apache-2.0"
+authors = [{ name = "MindTech LLC" }]
+# `pip install <name>` gives the whole product (daemon, rules, records, CLI) — no torch.
+# The distribution graph is intentionally cyclic (daemon → this package for schemas/branding); pip and uv
+# resolve cycles, and the user sees one name.
+dependencies = [
+    "pydantic>=2.7,<3",
+    "httpx>=0.27,<1",
+    "pyyaml>=6.0",
+    "orchelio-daemon",
+]
+
+[project.urls]
+Homepage = "https://orchelio.com"
+Documentation = "https://orchelio.com/dev"
+Source = "https://github.com/orchelio/orchelio"
+"Orchelio App" = "https://orchelio.com/app"
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.3"]
+litellm = ["litellm>=1.50"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "pyright>=1.1"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orchelio"]
+
+[tool.uv.sources]
+orchelio-daemon = { workspace = true }
+orchelio-core = { workspace = true }

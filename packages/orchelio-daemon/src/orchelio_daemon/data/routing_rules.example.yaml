@@ -1,0 +1,36 @@
+# routing_rules.yaml — your own routing rules, written by `{{PACKAGE_NAME}} rules init`.
+#
+# The daemon reads this file again whenever it changes, so saving it is enough: no restart.
+# `{{PACKAGE_NAME}} rules` shows how the daemon understood it (and which routes name a model you do not have).
+# Every key below is documented at {{DOCS_URL}}/dev/api_reference/static_routing
+
+# 1. Static rules: evaluated top-down, the first match wins. The fields of `when` are ANDed.
+#
+# `category` comes from the classifier (MATH / CODE / SCIENCE / NLP / GENERAL) and works in any
+# language. `format` is the shape of the answer, inferred by regex from the prompt (a code fence, a
+# `def`, or English phrasings like "write a function ... in Python"), so a request written in another
+# language is usually `gen` even when it asks for code: prefer `category` unless you mean the shape.
+routes:
+  - when: {category: CODE}                      # a coding question, in any language
+    use: {provider: ollama, model: qwen2.5-coder:3b}
+  - when: {regex: "(?i)translate|翻訳"}          # the last user message matches this regex
+    use: {provider: ollama, model: gemma3:4b}
+  - when: {min_input_tokens: 4000}              # a long prompt
+    use: {provider: ollama, model: qwen3:8b}
+  - when: {category: MATH}                      # a maths question ...
+    use: dynamic                                # ... and AI Routing picks the model
+
+# 2. When no rule matches: `dynamic` (AI Routing) or a fixed model such as {provider: ollama, model: qwen3:8b}
+fallback: dynamic
+
+# 3. Optional: the User Priority used when a request does not send one (three integers, sum 10)
+default_priority: {quality: 4, cost: 3, speed: 3}
+
+# 4. Optional: models the cloud has not measured, with your own quality estimate (1-10), and limits
+# models:
+#   - ref: {provider: ollama, model: my-finetune:latest}
+#     quality: 7
+#     context_window: 32000
+# constraints:
+#   allow: ["ollama/*"]                         # only these may be chosen (provider/model, * = prefix)
+#   deny: ["ollama/gemma3:270m"]
