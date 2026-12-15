@@ -15,7 +15,9 @@ dependencies = [
     "pydantic>=2.7,<3",
     "httpx>=0.27,<1",
     "pyyaml>=6.0",
-    "orchelio-daemon",
+    # The three distributions are released together and pinned to one another, so that upgrading this
+    # one upgrades the other two. Change these pins with `version`.
+    "orchelio-daemon==1.0.0",
 ]
 
 [project.urls]

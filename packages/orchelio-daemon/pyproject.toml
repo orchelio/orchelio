@@ -8,8 +8,9 @@ requires-python = ">=3.10"   # supported: 3.11–3.13 (README); the code keeps t
 license = "Apache-2.0"
 authors = [{ name = "MindTech LLC" }]
 dependencies = [
-    "orchelio-core",
-    "orchelio",
+    # released together with these two and pinned to them (see packages/orchelio/pyproject.toml)
+    "orchelio-core==1.0.0",
+    "orchelio==1.0.0",
     "httpx>=0.27,<1",
     "pydantic>=2.7,<3",
     "pyyaml>=6.0",
@@ -25,7 +26,7 @@ Source = "https://github.com/orchelio/orchelio"
 
 [project.optional-dependencies]
 # the LASER embedding for the classifier (see orchelio-core). Not used by default.
-laser = ["orchelio-core[laser]"]
+laser = ["orchelio-core[laser]==1.0.0"]
 
 [project.scripts]
 # the CLI command
