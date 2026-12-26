@@ -4,7 +4,8 @@ A priority-aware, prompt-blind router for Ollama and commercial LLMs.
 
 Change one line in your code or tool, and every request is routed to the LLM that is best for it — among
 the Ollama LLMs you have installed and the commercial LLMs you hold a key for. Picked from
-measured results, run on your machine, and nothing of yours (prompts, answers, provider keys) leaves it.
+measured results and called directly from your machine; prompts, answers and provider keys are never
+sent to Orchelio Cloud.
 
 Orchelio Daemon is free and open source. AI Routing has a free quota; beyond it, it is paid from a
 prepaid balance. See [orchelio.com/dev/pricing](https://orchelio.com/dev/pricing).
@@ -27,7 +28,7 @@ your application and the LLMs.
   When you prioritize speed, fast LLMs are picked.
 - **No vendor lock-in.** One provider's outage, price change or quality dip stops being your problem:
   Orchelio always has an available, best-fit route — local or commercial.
-- **No leaked data.** Orchelio Cloud receives only what it needs to choose an LLM, such as the
+- **Your prompts stay out of our cloud.** Orchelio Cloud receives only what it needs to choose an LLM, such as the
   prompt's type and format and your User Priority. Prompts and answers never pass through it; the
   decision to call and the call itself happen on your machine, in Orchelio Daemon.
   With a Cloud API Key, Orchelio Daemon also sends usage statistics — daily counts by kind of request
@@ -47,8 +48,9 @@ speed — weighted by the User Priority you give (quality / cost / speed). It ad
 availability change, and it is how a mixed pool of local and commercial LLMs gets used well without
 you maintaining the logic.
 
-Rules run first; what they do not catch goes to AI Routing. Both keep the prompt, the answer and your
-provider keys on your machine.
+Rules run first; what they do not catch goes to AI Routing. Neither sends the prompt, the answer or your
+provider keys to Orchelio Cloud. With Ollama on your machine, prompts stay there; when a commercial LLM
+is used, the daemon sends the prompt directly to that provider, with your key.
 
 ## Architecture (the short version)
 
@@ -62,12 +64,26 @@ your code / tool  ──OpenAI-compatible──►  Orchelio Daemon (your machin
                                             Orchelio Cloud  ──►  "use this LLM (and these as backup)"
 ```
 
-The daemon is not a relay: it is the one that calls Ollama or the provider, with the prompt that never left
-your machine. The cloud only answers *which* LLM. Without the cloud (no key yet, or offline) the daemon
+The daemon is not a relay: it is the one that calls Ollama or the provider, directly from your machine.
+The cloud only answers *which* LLM. Without the cloud (no key yet, or offline) the daemon
 keeps answering with your rules or the cheapest available LLM. When the free quota is used up and the
 balance is empty, requests that would go to AI Routing are handled the way you chose on the billing
 page: the cheapest LLM, the most expensive LLM, or the request is rejected.
 Details: [orchelio.com/dev/architecture](https://orchelio.com/dev/architecture).
+
+## Try it without an account
+
+With Ollama running and at least two LLMs installed:
+
+```
+pip install orchelio     # Python 3.11–3.13, macOS or Linux
+orchelio rules init      # a short dialogue: which LLM for which kind of request
+orchelio serve           # http://127.0.0.1:8765/v1
+```
+
+Point any OpenAI-compatible tool at that URL and set the model to `orchelio`. Your rules pick the LLM;
+anything they do not cover goes to the cheapest one available, so choose an LLM for each kind of request
+you care about. AI Routing, where Orchelio picks per request, needs a free Cloud API Key.
 
 ## Quickstart — Ollama / open-source models
 

@@ -4,7 +4,24 @@ A priority-aware, prompt-blind router for Ollama and commercial LLMs.
 
 Change one line in your code or tool, and every request is routed to the LLM that is best for it — among
 the Ollama LLMs you have installed and the commercial LLMs you hold a key for. Picked from measured
-results, run on your machine; prompts, answers and provider keys never leave it.
+results and called directly from your machine; prompts, answers and provider keys are never sent to
+Orchelio Cloud.
+
+## Try it without an account
+
+With Ollama running and at least two LLMs installed:
+
+```
+pip install orchelio     # Python 3.11–3.13, macOS or Linux
+orchelio rules init      # a short dialogue: which LLM for which kind of request
+orchelio serve           # http://127.0.0.1:8765/v1
+```
+
+Point any OpenAI-compatible tool at that URL and set the model to `orchelio`. Your rules pick the LLM;
+anything they do not cover goes to the cheapest one available, so choose an LLM for each kind of request
+you care about. AI Routing, where Orchelio picks per request, needs a free Cloud API Key.
+
+## Links
 
 - **Site**: [orchelio.com](https://orchelio.com) · **Developer docs**: [orchelio.com/dev](https://orchelio.com/dev)
 - **Install and quickstart**: [`packages/orchelio/README.md`](packages/orchelio/README.md) (the same page as on PyPI)

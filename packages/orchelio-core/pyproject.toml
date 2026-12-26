@@ -1,7 +1,7 @@
 [project]
 # The import root is `orchelio_core`.
 name = "orchelio-core"
-version = "1.0.0"
+version = "1.0.1"
 description = "The text side of Orchelio's routing: prompt classification, format inference and rule evaluation."
 readme = "README.md"
 requires-python = ">=3.10"   # supported: 3.11–3.13 (README); the code keeps to syntax that 3.10 can import

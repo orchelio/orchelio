@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- `orchelio rules init` without a Cloud API Key now lists every usable LLM, so rules can be written
+  before signing up. It used to offer AI Routing only, which needs a key.
+- README: how to try Orchelio without an account, and a more precise description of where prompts go.
+
 ## 1.0.0
 
 First public release.

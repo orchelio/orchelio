@@ -2,7 +2,7 @@
 # The product name lives in this `name`, the src/orchelio/ directory and src/orchelio/branding.py only.
 # Nothing else should carry the name (scripts/check_branding.sh).
 name = "orchelio"
-version = "1.0.0"
+version = "1.0.1"
 description = "LLM router for Ollama and commercial LLMs: an OpenAI-compatible local daemon that sends each request to the LLM that fits it."
 readme = "README.md"
 requires-python = ">=3.10"   # supported: 3.11–3.13 (README); the code keeps to syntax that 3.10 can import
@@ -17,7 +17,7 @@ dependencies = [
     "pyyaml>=6.0",
     # The three distributions are released together and pinned to one another, so that upgrading this
     # one upgrades the other two. Change these pins with `version`.
-    "orchelio-daemon==1.0.0",
+    "orchelio-daemon==1.0.1",
 ]
 
 [project.urls]

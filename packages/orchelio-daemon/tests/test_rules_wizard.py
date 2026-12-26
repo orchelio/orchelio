@@ -143,6 +143,43 @@ class TestDialogue:
             ["your-rules", "by-category"]
 
 
+class TestWithoutAKey:
+    """No Cloud API Key: nothing can be ranked, but a rule can still name any installed model."""
+
+    def _service(self, tmp_path, installed):
+        svc = make_service(tmp_path, installed=installed)
+        svc.selector = svc.gains_fn = None               # the published daemon before `login`
+        return svc
+
+    def test_every_installed_model_is_offered_smallest_first(self, tmp_path):
+        svc = self._service(tmp_path, ["big", "mid"])
+        # tools 1, balanced, MATH default, CODE: option 2 (big), the rest default
+        code, text = init(svc, "1", "4", "", "2", "", "", "", "")
+        assert code == 0, text
+        assert "   1) mid" in text and "   2) big" in text and "   3) no rule" in text
+        assert "  > 2  big" in text and "  > 3  no rule" in text
+        body = (tmp_path / "routing_rules.yaml").read_text(encoding="utf-8")
+        assert rw.routes_in(body) == {"CODE": "big"}
+        assert rw.validate(body).routes[0].use.model == "big"
+
+    def test_ai_routing_is_not_recommended_and_the_key_is_mentioned_once(self, tmp_path):
+        svc = self._service(tmp_path, ["mid", "big"])
+        code, text = init(svc, "1", "1", "all", "")      # "cost" fixes nothing either: there is no pick
+        assert code == 0, text
+        assert "recommended" not in text and ") AI Routing" not in text
+        assert text.count("/dev/keys") == 1
+        assert "fallback: the cheapest model" in text
+        assert rw.routes_in((tmp_path / "routing_rules.yaml").read_text(encoding="utf-8")) == {}
+
+    def test_an_unmeasured_model_can_still_be_chosen(self, tmp_path):
+        svc = self._service(tmp_path, ["mid", "my-finetune:latest"])
+        # MATH: "another model" is option 3 (mid, no rule, another)
+        code, text = init(svc, "1", "4", "3", "1", "8", "", "all", "")
+        assert code == 0, text
+        body = (tmp_path / "routing_rules.yaml").read_text(encoding="utf-8")
+        assert rw.routes_in(body) == {"MATH": "my-finetune:latest"}
+
+
 class TestExistingFile:
     def test_add_keeps_the_rest_and_puts_the_tool_first(self, tmp_path):
         svc = make_service(tmp_path, installed=["mid", "big"])

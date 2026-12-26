@@ -231,6 +231,9 @@ class WizardError(ValueError):
     pass
 
 
+NO_RULE = "no rule"      # what the dialogue calls `dynamic` while there is no Cloud API Key
+
+
 # ── the file: sections, rendering, splicing ──
 
 _MARK = re.compile(r"^# (?P<kind>>>>|<<<) "
@@ -950,49 +953,62 @@ class Wizard:
         out, ctx = self.out, self.ctx
         out("Now, where should each kind of request go?")
         out("")
-        out("  ⚡ A fixed model decides in milliseconds and spends none of your monthly requests.")
-        out("  🔒 A fixed model ignores your priority — the same model answers every request.")
-        out("  🎯 AI Routing picks per request: what fits this kind of request at your priority.")
-        out("  🔄 AI Routing follows new measurements, and models you install later.")
-        out("  🛟  AI Routing falls back to a runner-up if the chosen model fails.")
-        out("")
-        out("  Defaults are what AI Routing would pick at your priority.")
+        if ctx.has_cloud:
+            out("  ⚡ A fixed model decides in milliseconds and spends none of your monthly requests.")
+            out("  🔒 A fixed model ignores your priority — the same model answers every request.")
+            out("  🎯 AI Routing picks per request: what fits this kind of request at your priority.")
+            out("  🔄 AI Routing follows new measurements, and models you install later.")
+            out("  🛟  AI Routing falls back to a runner-up if the chosen model fails.")
+            out("")
+            out("  Defaults are what AI Routing would pick at your priority.")
+        else:
+            out("  Pick a model for the kinds you care about; the cheapest model answers the rest.")
+            out(f"  (With a free Cloud API Key, AI Routing picks per request instead: {DOCS_URL}/dev/keys)")
+            out("")
         out("  (Enter for each, or `all` to take all the defaults.)")
         out("")
+        # without a key there is no ranking to show, so every usable model is offered, smallest first,
+        # and `dynamic` is named for what it does then
+        dyn_label = "AI Routing" if ctx.has_cloud else NO_RULE
+        labels = {DYNAMIC: dyn_label, "__other__": "another model"}
         pri = PRIORITY_PRESETS[PRIORITY_ANSWERS[ch.priority]].model_dump()
         routes: dict[str, str] = {}
         for cat in CATEGORIES:
-            ranked, why = ctx.recommend(cat, pri)
-            shown = [a for a in ranked if ctx.candidate(a)][:3]
             opts: list[tuple[str, str]] = []
-            for i, alias in enumerate(shown):
-                c = ctx.candidate(alias)
-                assert c is not None
-                head = "fixed to AI Routing's pick today" if i == 0 else "fixed; ranked next"
-                opts.append((alias, f"{head} — {c.time_note(cat)}"))
-            opts.append((DYNAMIC, "picks per request, every time (see above)"))
+            if ctx.has_cloud:
+                ranked, why = ctx.recommend(cat, pri)
+                shown = [a for a in ranked if ctx.candidate(a)][:3]
+                for i, alias in enumerate(shown):
+                    c = ctx.candidate(alias)
+                    assert c is not None
+                    head = "fixed to AI Routing's pick today" if i == 0 else "fixed; ranked next"
+                    opts.append((alias, f"{head} — {c.time_note(cat)}"))
+                opts.append((DYNAMIC, "picks per request, every time (see above)"))
+            else:
+                why = ""
+                by_size = sorted(ctx.candidates, key=lambda c: (not c.local, c.size, c.alias))
+                shown = [c.alias for c in by_size]
+                opts += [(c.alias, c.time_note(cat)) for c in by_size]
+                opts.append((DYNAMIC, "the cheapest model answers"))
             if ctx.unmeasured:
                 opts.append(("__other__", "another installed model we have not measured"))
             # the default: AI Routing, unless "cost" and the pick is a local model (fixing a model is a
             # cost / determinism play; for quality and speed, choosing per request is the answer)
             dflt = len(shown) + 1
-            if ch.priority == "cost" and shown and ctx.candidate(shown[0]).local:
+            if ctx.has_cloud and ch.priority == "cost" and shown and ctx.candidate(shown[0]).local:
                 dflt = 1
             prev = defaults.get(cat)
             if prev:
                 dflt = next((i for i, o in enumerate(opts, 1) if o[0] == prev), dflt)
             out(f"  {cat}  — {CATEGORY_HINT[cat]}")
+            mark = "⭐ recommended — " if ctx.has_cloud else "(default) "
             for i, (alias, note) in enumerate(opts, 1):
-                label = {"dynamic": "AI Routing", "__other__": "another model"}.get(alias, alias)
-                out(f"   {i}) {label:18s} {'⭐ recommended — ' if i == dflt else ''}{note}")
+                out(f"   {i}) {labels.get(alias, alias):18s} {mark if i == dflt else ''}{note}")
             if why and shown:
                 short = why if len(why) <= 120 else why[:120].rsplit(" ", 1)[0] + " …"
                 out(f"      why #1: {short}")
-            if not shown and not ctx.has_cloud:
-                out("      (no cloud API key, so there is no pick to show — AI Routing needs one)")
             pick = self._pick_one(f"  > [{dflt}] ", len(opts), dflt,
-                                  labels=[{"dynamic": "AI Routing", "__other__": "another model"}.get(a, a)
-                                          for a, _ in opts])
+                                  labels=[labels.get(a, a) for a, _ in opts])
             if pick is None:
                 return None
             alias = opts[pick - 1][0]
@@ -1117,10 +1133,11 @@ def _summary(ctx: Context, ch: Choices, text: str) -> list[str]:
         dyn = [c for c in CATEGORIES if not ch.routes.get(c)]
         for cat, alias in fixed:
             lines.append(f"    {cat:8s} → {_use_label(ctx, alias)}")
+        rest = "AI Routing" if ctx.has_cloud else "the cheapest model (AI Routing with a Cloud API Key)"
         if dyn:
-            lines.append(f"    {', '.join(dyn)} → AI Routing")
+            lines.append(f"    {', '.join(dyn)} → {rest}")
         pri = PRIORITY_PRESETS[PRIORITY_ANSWERS[ch.priority]]
-        lines.append("  fallback: AI Routing")
+        lines.append(f"  fallback: {rest}")
         lines.append(f"  default priority: q={pri.quality} c={pri.cost} s={pri.speed}   "
                      f"(from \"{ch.priority}\")")
     if "aider" in ch.presets and ch.routes.get("CODE") and ch.routes["CODE"] != ch.aider_catch_all:

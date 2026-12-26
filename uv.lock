@@ -1803,7 +1803,7 @@ wheels = [
 
 [[package]]
 name = "orchelio"
-version = "1.0.0"
+version = "1.0.1"
 source = { editable = "packages/orchelio" }
 dependencies = [
     { name = "httpx" },
@@ -1847,7 +1847,7 @@ dev = [
 
 [[package]]
 name = "orchelio-core"
-version = "1.0.0"
+version = "1.0.1"
 source = { editable = "packages/orchelio-core" }
 dependencies = [
     { name = "huggingface-hub" },
@@ -1902,7 +1902,7 @@ dev = [
 
 [[package]]
 name = "orchelio-daemon"
-version = "1.0.0"
+version = "1.0.1"
 source = { editable = "packages/orchelio-daemon" }
 dependencies = [
     { name = "fastapi" },
