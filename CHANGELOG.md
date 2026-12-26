@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed: a new installation could not classify requests, because version 1 of the `tokenizers` library
+  changed its interface. Orchelio now asks for a version below 1.
+
 ## 1.0.1
 
 - `orchelio rules init` without a Cloud API Key now lists every usable LLM, so rules can be written

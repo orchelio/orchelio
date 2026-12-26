@@ -55,6 +55,11 @@ jobs:
           /tmp/wheeltest/bin/orchelio version
           /tmp/wheeltest/bin/python -c "import orchelio_daemon.service, orchelio_core.route; print('import ok')"
           /tmp/wheeltest/bin/python -c "import sys; assert 'torch' not in sys.modules; import importlib.util as u; assert u.find_spec('torch') is None, 'torch must not be in the base install'"
+      # The clean install takes the newest versions the packages allow, not the locked ones. Classify one
+      # request with them, so that a new release of a dependency cannot break new installations unnoticed.
+      - name: Classify with the clean install
+        run: |
+          /tmp/wheeltest/bin/python -c "from orchelio_core.dispatcher import load_dispatcher; from orchelio_daemon.settings import Settings; c = load_dispatcher(Settings().dispatcher_file).predict(['Write a Python function that merges two sorted lists'])[0]; print(c); assert c == 'CODE', c"
       - uses: actions/upload-artifact@v4
         with:
           name: wheels

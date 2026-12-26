@@ -1,7 +1,7 @@
 [project]
 # The import root is `orchelio_daemon`.
 name = "orchelio-daemon"
-version = "1.0.1"
+version = "1.0.2"
 description = "Orchelio Daemon: OpenAI-compatible local server, executor, rules, calibration and records."
 readme = "README.md"
 requires-python = ">=3.10"   # supported: 3.11–3.13 (README); the code keeps to syntax that 3.10 can import
@@ -9,8 +9,8 @@ license = "Apache-2.0"
 authors = [{ name = "MindTech LLC" }]
 dependencies = [
     # released together with these two and pinned to them (see packages/orchelio/pyproject.toml)
-    "orchelio-core==1.0.1",
-    "orchelio==1.0.1",
+    "orchelio-core==1.0.2",
+    "orchelio==1.0.2",
     "httpx>=0.27,<1",
     "pydantic>=2.7,<3",
     "pyyaml>=6.0",
@@ -26,7 +26,7 @@ Source = "https://github.com/orchelio/orchelio"
 
 [project.optional-dependencies]
 # the LASER embedding for the classifier (see orchelio-core). Not used by default.
-laser = ["orchelio-core[laser]==1.0.1"]
+laser = ["orchelio-core[laser]==1.0.2"]
 
 [project.scripts]
 # the CLI command

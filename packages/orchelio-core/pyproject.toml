@@ -1,7 +1,7 @@
 [project]
 # The import root is `orchelio_core`.
 name = "orchelio-core"
-version = "1.0.1"
+version = "1.0.2"
 description = "The text side of Orchelio's routing: prompt classification, format inference and rule evaluation."
 readme = "README.md"
 requires-python = ">=3.10"   # supported: 3.11–3.13 (README); the code keeps to syntax that 3.10 can import
@@ -18,7 +18,9 @@ dependencies = [
     # dependency is skipped there and the daemon runs without the classifier (`status` says so).
     "onnxruntime>=1.17,<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64' and python_version < '3.14'",
     "onnxruntime>=1.17; sys_platform != 'darwin' or platform_machine != 'x86_64'",
-    "tokenizers>=0.15",
+    # tokenizers 1.x changed its interface (`Tokenizer.token_to_id` and others moved), and the encoder in
+    # dispatcher.py uses the 0.x one.
+    "tokenizers>=0.15,<1",
     "huggingface_hub>=0.20",
 ]
 
